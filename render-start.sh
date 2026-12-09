@@ -15,4 +15,5 @@ php artisan package:discover --ansi
 php artisan migrate --force --seed
 php artisan storage:link || true
 
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-10000}"
+cd public
+exec php -S 0.0.0.0:"${PORT:-10000}" -t . /var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
