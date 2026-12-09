@@ -4,7 +4,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps --no-audit --no-fund
 COPY . .
-RUN npm run build
+RUN npm run build \
+ && ls -la public/build \
+ && if [ ! -f public/build/manifest.json ] && [ -f public/build/.vite/manifest.json ]; then cp public/build/.vite/manifest.json public/build/manifest.json; fi \
+ && test -f public/build/manifest.json
 
 # ---------- 2) PHP bağımlılıkları (sadece üretim paketleri) ----------
 FROM composer:2 AS vendor
