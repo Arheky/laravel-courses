@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Render gibi proxy arkasında doğru HTTPS/host algılaması için
+        $middleware->trustProxies(at: '*');
+
         $middleware->group('web', [
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,

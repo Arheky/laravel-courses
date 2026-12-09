@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: laravel-courses
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: LaravelCourses
+      - key: APP_URL
+        sync: false   # Render'daki adresini yaz: https://isim.onrender.com
