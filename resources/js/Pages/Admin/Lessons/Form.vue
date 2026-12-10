@@ -109,7 +109,31 @@ const form = useForm({
 /**
  *  Gönderim işlemi
  */
+/**
+ *  Video URL doğrulaması (boş olabilir, doluysa geçerli http/https adresi olmalı)
+ */
+function isValidUrl(value) {
+  try {
+    const u = new URL(value)
+    return ['http:', 'https:'].includes(u.protocol)
+  } catch {
+    return false
+  }
+}
+
 function submit() {
+  form.clearErrors('video_url')
+  const video = (form.video_url || '').trim()
+  if (video && !isValidUrl(video)) {
+    form.setError(
+      'video_url',
+      'Video bağlantısı geçerli bir URL olmalıdır (örn. https://www.youtube.com/watch?v=...).'
+    )
+    toast('⚠️ Video URL geçerli bir adres değil.', 'error')
+    return
+  }
+  form.video_url = video
+
   if (isEdit) {
     //  Güncelleme
     inertiaFormPut(form, route('admin.lessons.update', lesson), {
@@ -117,6 +141,7 @@ function submit() {
         toast('✅ Ders başarıyla güncellendi!')
         router.visit(route('admin.lessons.index'))
       },
+      onError: () => toast('⚠️ Form doğrulama hatası. Lütfen alanları kontrol et.', 'error'),
     })
   } else {
     //  Yeni kayıt
@@ -126,6 +151,7 @@ function submit() {
         toast('🎉 Yeni ders başarıyla eklendi!')
         router.visit(route('admin.lessons.index'))
       },
+      onError: () => toast('⚠️ Form doğrulama hatası. Lütfen alanları kontrol et.', 'error'),
     })
   }
 }
@@ -133,10 +159,10 @@ function submit() {
 /**
  *  Toast yardımcı fonksiyonu
  */
-function toast(message) {
+function toast(message, type = 'success') {
   window.dispatchEvent(
     new CustomEvent('show-toast', {
-      detail: { message, type: 'success' },
+      detail: { message, type },
     })
   )
 }
